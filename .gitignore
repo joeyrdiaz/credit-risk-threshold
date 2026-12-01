@@ -1,0 +1,15 @@
+# raw and processed data are never committed
+data/raw/
+data/processed/
+*.csv.gz
+*.zip
+# generated outputs (metrics.json and the two preview charts are kept)
+reports/test_scores.parquet
+reports/fixture/
+reports/*.csv
+# env and caches
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/

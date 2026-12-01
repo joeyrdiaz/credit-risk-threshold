@@ -1,0 +1,383 @@
+{
+  "data": {
+    "source": "Lending Club accepted loans 2007 to 2018Q4, HF mirror of Kaggle wordsforthewise/lending-club, CC0 1.0",
+    "scope": "36 month loans issued 2007-01-01 to 2015-12-31, resolved as Fully Paid or Charged Off/Default",
+    "n_train": 172988,
+    "n_calib": 162570,
+    "n_test": 283026,
+    "bad_rate_train": 0.12433232362938469,
+    "bad_rate_calib": 0.13726394783785445,
+    "bad_rate_test": 0.14886264866125373,
+    "split": {
+      "train": "issue_d <= 2013-12-31",
+      "calib": "2013-12-31 < issue_d <= 2014-12-31",
+      "test": "issue_d > 2014-12-31"
+    },
+    "features": [
+      "loan_amnt",
+      "int_rate",
+      "installment",
+      "sub_grade_num",
+      "emp_length_yrs",
+      "annual_inc",
+      "dti",
+      "delinq_2yrs",
+      "fico_mid",
+      "inq_last_6mths",
+      "open_acc",
+      "pub_rec",
+      "revol_bal",
+      "revol_util",
+      "total_acc",
+      "mort_acc",
+      "pub_rec_bankruptcies",
+      "credit_hist_months",
+      "loan_to_income",
+      "grade",
+      "home_ownership",
+      "verification_status",
+      "purpose",
+      "addr_state",
+      "application_type"
+    ]
+  },
+  "assumptions": {
+    "lgd": 0.6,
+    "good_margin": 0.1,
+    "note": "Stated assumptions as a share of principal, not Lending Club facts."
+  },
+  "models": {
+    "logreg": {
+      "uncalibrated": {
+        "roc_auc": 0.6792282282588626,
+        "pr_auc": 0.2524938373801662,
+        "brier": 0.12125628193736589,
+        "ece": 0.025714548600228187,
+        "mean_pred": 0.12314810006102556,
+        "observed_rate": 0.14886264866125373
+      },
+      "calib_set_auc": 0.6725052966607277,
+      "platt": {
+        "roc_auc": 0.6792282282588626,
+        "pr_auc": 0.2524938373801662,
+        "brier": 0.12086007980704067,
+        "ece": 0.018210519942162953,
+        "mean_pred": 0.13106886652834293,
+        "observed_rate": 0.14886264866125373,
+        "calib_set_oof_brier": 0.11322311446219399
+      },
+      "isotonic": {
+        "roc_auc": 0.6790683923444379,
+        "pr_auc": 0.2490301596829549,
+        "brier": 0.12077627182491264,
+        "ece": 0.017938967896359036,
+        "mean_pred": 0.13092368076489472,
+        "observed_rate": 0.14886264866125373,
+        "calib_set_oof_brier": 0.11320411655143835
+      }
+    },
+    "lightgbm": {
+      "uncalibrated": {
+        "roc_auc": 0.6858449974523717,
+        "pr_auc": 0.26129570043206884,
+        "brier": 0.1208189054262789,
+        "ece": 0.030533622657047073,
+        "mean_pred": 0.11832902600420664,
+        "observed_rate": 0.14886264866125373
+      },
+      "calib_set_auc": 0.6781905468379898,
+      "platt": {
+        "roc_auc": 0.6858449974523717,
+        "pr_auc": 0.26129570043206884,
+        "brier": 0.12020338505586774,
+        "ece": 0.01940582235271634,
+        "mean_pred": 0.12985519374960347,
+        "observed_rate": 0.14886264866125373,
+        "calib_set_oof_brier": 0.11285329468682609
+      },
+      "isotonic": {
+        "roc_auc": 0.685569744298346,
+        "pr_auc": 0.25718026120759535,
+        "brier": 0.12020329666364699,
+        "ece": 0.019249146654736864,
+        "mean_pred": 0.1296135020065168,
+        "observed_rate": 0.14886264866125373,
+        "calib_set_oof_brier": 0.11285193023693373
+      }
+    }
+  },
+  "champion": {
+    "model": "lightgbm",
+    "calibration": "isotonic",
+    "selection": "model by calibration year AUC, calibrator by out of fold Brier on calibration year"
+  },
+  "threshold": {
+    "chosen_on_calib_year": 0.14,
+    "theoretical_break_even": 0.14285714285714288,
+    "test_at_chosen": {
+      "threshold": 0.14,
+      "approval_rate": 0.5968391596531767,
+      "default_rate_approved": 0.09184174850965836,
+      "default_rate_declined": 0.23327636825730685,
+      "net_value": 85556360.0,
+      "expected_cost": -85556360.0,
+      "net_value_per_dollar": 0.03715332375611679,
+      "net_value_per_applicant": 302.29152092033945
+    },
+    "test_approve_all": {
+      "threshold": 1.01,
+      "approval_rate": 1.0,
+      "default_rate_approved": 0.14886264866125373,
+      "default_rate_declined": 0.0,
+      "net_value": -4692602.5,
+      "expected_cost": 4692602.5,
+      "net_value_per_dollar": -0.0012947607715121218,
+      "net_value_per_applicant": -16.580111014535767
+    },
+    "lift_vs_approve_all": 90248962.5
+  },
+  "grade_rule_baseline": {
+    "rule": "approve grades A to C",
+    "approval_rate": 0.8453852296255467,
+    "default_rate_approved": 0.12439711450853862,
+    "net_value": 50833827.5
+  },
+  "model_at_grade_rule_approval_rate": {
+    "threshold": 0.2062930882092982,
+    "approval_rate": 0.8231540565177757,
+    "default_rate_approved": 0.11958415960579293,
+    "default_rate_declined": 0.2851434508111564,
+    "net_value": 56383017.5,
+    "expected_cost": -56383017.5,
+    "net_value_per_dollar": 0.01854830395233729,
+    "net_value_per_applicant": 199.21497494929795
+  },
+  "lgd_sensitivity": [
+    {
+      "lgd": 0.4,
+      "margin": 0.1,
+      "threshold": 0.19,
+      "approval_rate": 0.7932804759986715,
+      "net_value": 128613497.5,
+      "approve_all_net_value": 100199592.5
+    },
+    {
+      "lgd": 0.5,
+      "margin": 0.1,
+      "threshold": 0.165,
+      "approval_rate": 0.7021015737070092,
+      "net_value": 103251140.0,
+      "approve_all_net_value": 47753495.0
+    },
+    {
+      "lgd": 0.6,
+      "margin": 0.1,
+      "threshold": 0.14,
+      "approval_rate": 0.5968391596531767,
+      "net_value": 85556360.0,
+      "approve_all_net_value": -4692602.5
+    },
+    {
+      "lgd": 0.7,
+      "margin": 0.1,
+      "threshold": 0.12,
+      "approval_rate": 0.5084762530650895,
+      "net_value": 72263940.0,
+      "approve_all_net_value": -57138700.0
+    },
+    {
+      "lgd": 0.8,
+      "margin": 0.1,
+      "threshold": 0.105,
+      "approval_rate": 0.44785991393016894,
+      "net_value": 60504492.5,
+      "approve_all_net_value": -109584797.5
+    }
+  ],
+  "slices": {
+    "grade": [
+      {
+        "grade": "B",
+        "n": 91725,
+        "default_rate": 0.11895339329517579,
+        "mean_pred": 0.10859464540975945,
+        "calibration_gap": -0.010358747885416339,
+        "roc_auc": 0.5843728791105811,
+        "approval_rate": 0.7805069501226493,
+        "default_rate_approved": 0.10665996200692815
+      },
+      {
+        "grade": "C",
+        "n": 77423,
+        "default_rate": 0.1943995970189737,
+        "mean_pred": 0.16823883256905303,
+        "calibration_gap": -0.02616076444992066,
+        "roc_auc": 0.5781722889945621,
+        "approval_rate": 0.32003409839453395,
+        "default_rate_approved": 0.1458551941238195
+      },
+      {
+        "grade": "A",
+        "n": 70118,
+        "default_rate": 0.054222881428449186,
+        "mean_pred": 0.05325704426468472,
+        "calibration_gap": -0.0009658371637644644,
+        "roc_auc": 0.6202957131047977,
+        "approval_rate": 0.983057132262757,
+        "default_rate_approved": 0.05306833019004788
+      },
+      {
+        "grade": "D",
+        "n": 32711,
+        "default_rate": 0.2622053743389074,
+        "mean_pred": 0.21711725025322576,
+        "calibration_gap": -0.045088124085681636,
+        "roc_auc": 0.5721542223073635,
+        "approval_rate": 0.1001803674604873,
+        "default_rate_approved": 0.16203844980164786
+      },
+      {
+        "grade": "E",
+        "n": 9443,
+        "default_rate": 0.3283914010378058,
+        "mean_pred": 0.2523348038104477,
+        "calibration_gap": -0.07605659722735808,
+        "roc_auc": 0.5605247480721318,
+        "approval_rate": 0.034840622683469234,
+        "default_rate_approved": 0.2188449848024316
+      },
+      {
+        "grade": "F",
+        "n": 1361,
+        "default_rate": 0.4239529757531227,
+        "mean_pred": 0.29158894431640203,
+        "calibration_gap": -0.13236403143672065,
+        "roc_auc": 0.564204364588123,
+        "approval_rate": 0.011021307861866276,
+        "default_rate_approved": 0.2
+      },
+      {
+        "grade": "G",
+        "n": 245,
+        "default_rate": 0.46122448979591835,
+        "mean_pred": 0.33282500535247095,
+        "calibration_gap": -0.1283994844434474,
+        "roc_auc": 0.6101501743094664,
+        "approval_rate": 0.0,
+        "default_rate_approved": 0.0
+      }
+    ],
+    "purpose": [
+      {
+        "purpose": "debt_consolidation",
+        "n": 160983,
+        "default_rate": 0.15732717119198922,
+        "mean_pred": 0.13623706565124422,
+        "calibration_gap": -0.021090105540745002,
+        "roc_auc": 0.68147233510446,
+        "approval_rate": 0.5595932489766,
+        "default_rate_approved": 0.09457734361991453
+      },
+      {
+        "purpose": "credit_card",
+        "n": 70650,
+        "default_rate": 0.12232130219391366,
+        "mean_pred": 0.10107011347489028,
+        "calibration_gap": -0.021251188719023373,
+        "roc_auc": 0.6940884642517329,
+        "approval_rate": 0.7620806794055202,
+        "default_rate_approved": 0.08723834995635296
+      },
+      {
+        "purpose": "home_improvement",
+        "n": 17160,
+        "default_rate": 0.13508158508158508,
+        "mean_pred": 0.12359450586805264,
+        "calibration_gap": -0.011487079213532439,
+        "roc_auc": 0.6889995819061151,
+        "approval_rate": 0.6180652680652681,
+        "default_rate_approved": 0.08382047897416557
+      },
+      {
+        "purpose": "other",
+        "n": 15227,
+        "default_rate": 0.1686477966769554,
+        "mean_pred": 0.16642203244828924,
+        "calibration_gap": -0.0022257642286661605,
+        "roc_auc": 0.6573323001206584,
+        "approval_rate": 0.37289026072108755,
+        "default_rate_approved": 0.09246213455442057
+      },
+      {
+        "purpose": "major_purchase",
+        "n": 5342,
+        "default_rate": 0.14451516286035193,
+        "mean_pred": 0.1177792731531254,
+        "calibration_gap": -0.026735889707226526,
+        "roc_auc": 0.6818380743982495,
+        "approval_rate": 0.6643579183826283,
+        "default_rate_approved": 0.0994646379261764
+      },
+      {
+        "purpose": "medical",
+        "n": 3146,
+        "default_rate": 0.17832167832167833,
+        "mean_pred": 0.16923027476399813,
+        "calibration_gap": -0.009091403557680205,
+        "roc_auc": 0.6623975561738673,
+        "approval_rate": 0.3512396694214876,
+        "default_rate_approved": 0.09864253393665158
+      },
+      {
+        "purpose": "car",
+        "n": 2768,
+        "default_rate": 0.1329479768786127,
+        "mean_pred": 0.12002174925588324,
+        "calibration_gap": -0.012926227622729464,
+        "roc_auc": 0.6959425951086956,
+        "approval_rate": 0.6513728323699421,
+        "default_rate_approved": 0.08763172490293955
+      },
+      {
+        "purpose": "small_business",
+        "n": 2425,
+        "default_rate": 0.22969072164948454,
+        "mean_pred": 0.24013950529380743,
+        "calibration_gap": 0.01044878364432289,
+        "roc_auc": 0.6296310534793691,
+        "approval_rate": 0.11670103092783506,
+        "default_rate_approved": 0.10954063604240283
+      },
+      {
+        "purpose": "vacation",
+        "n": 2071,
+        "default_rate": 0.1632061805890874,
+        "mean_pred": 0.15428717902647227,
+        "calibration_gap": -0.008919001562615131,
+        "roc_auc": 0.6204037872554007,
+        "approval_rate": 0.42732979237083535,
+        "default_rate_approved": 0.11073446327683616
+      },
+      {
+        "purpose": "moving",
+        "n": 2061,
+        "default_rate": 0.20329936923823386,
+        "mean_pred": 0.1664330003189372,
+        "calibration_gap": -0.03686636891929665,
+        "roc_auc": 0.6553674574635391,
+        "approval_rate": 0.35904900533721495,
+        "default_rate_approved": 0.12027027027027028
+      },
+      {
+        "purpose": "house",
+        "n": 1004,
+        "default_rate": 0.21613545816733068,
+        "mean_pred": 0.18415937513797181,
+        "calibration_gap": -0.031976083029358865,
+        "roc_auc": 0.6407140222158462,
+        "approval_rate": 0.2858565737051793,
+        "default_rate_approved": 0.11846689895470383
+      }
+    ]
+  }
+}
