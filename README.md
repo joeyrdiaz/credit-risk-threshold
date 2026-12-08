@@ -74,6 +74,25 @@ Sensitivity, threshold re chosen on 2014 each time:
 * The 2015 cohort defaulted more than 2014 predicted (14.9% observed, 13.0% mean prediction). The gap is largest in grades D to G, where predictions run 4 to 13 points low. In production that would trigger recalibration on recent vintages.
 * Small business loans have the highest default rate of any large purpose group (23.0%) and are approved least often (11.7%).
 
+## Ablation: how much of the ranking is Lending Club's own pricing?
+
+Dropping grade, sub grade, interest rate, and the installment that encodes the rate lowers 2015 test AUC from 0.686 to 0.665 and net value from $85.6M to $76.2M, so the model keeps $80.9M of its $90.2M gain over approving everyone. Within a grade the ablated model ranks borrowers just as well (AUC 0.592 weighted across grades, versus 0.589 for the champion), so the within grade signal comes from borrower features, not from pricing. A model that sees only the three pricing features reaches AUC 0.671 and $83.1M, which means pricing alone does most of the work and the other 22 features add about 0.015 AUC and $2.4M on top of it. Calibration holds up without pricing (Brier 0.1215 versus 0.1202, calibration error 0.014 versus 0.019). The champion's edge over pricing alone is modest, and borrower data without Lending Club's rate or grade lands within 0.02 AUC of the champion.
+
+| 2015 test loans | Champion | No pricing | Pricing only |
+|---|---|---|---|
+| Features | 25 | 21 | 3 |
+| ROC AUC / PR AUC | 0.686 / 0.257 | 0.665 / 0.244 | 0.671 / 0.243 |
+| Brier / calibration error | 0.1202 / 0.019 | 0.1215 / 0.014 | 0.1214 / 0.022 |
+| Threshold chosen on 2014 | 0.140 | 0.135 | 0.125 |
+| Approval rate | 59.7% | 56.1% | 56.0% |
+| Default rate, approved | 9.2% | 9.5% | 9.1% |
+| Net value | $85.6M | $76.2M | $83.1M |
+| Within grade AUC (weighted) | 0.589 | 0.592 | 0.535 |
+
+Same split, LightGBM settings, seed, cost assumptions, calibrator selection rule, and threshold search as the champion. The calibrator rule picked Platt over isotonic for the ablated model by a margin of 0.000005 in out of fold Brier. Full numbers are in [`reports/ablation/`](reports/ablation/), reproduced with `make ablation`.
+
+![Ablation comparison](reports/ablation/ablation_comparison.png)
+
 ## Reproduce
 
 ```bash
@@ -81,7 +100,8 @@ python -m venv .venv && source .venv/bin/activate
 make setup      # pinned requirements
 make data       # about 1.7 GB download, checksum verified
 make features train report
-make test       # 26 tests on a small synthetic fixture
+make test       # 29 tests on a small synthetic fixture
+make ablation   # feature ablation with no pricing features
 make app        # Streamlit threshold explorer
 ```
 
@@ -100,6 +120,7 @@ src/data.py           target, origination features, time split
 src/leakage.py        leakage guard
 src/metrics.py        AUC, PR AUC, Brier, calibration error, calibrators, cost and threshold code
 src/train.py          models, calibration, threshold, slices, metrics.json, charts
+src/ablation.py       feature ablation: refit the champion without pricing features
 src/report.py         static HTML report
 src/make_fixture.py   synthetic fixture with the real column schema, for tests and CI only
 app/                  Streamlit app
