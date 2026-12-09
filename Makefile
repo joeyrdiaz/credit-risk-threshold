@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: setup data features train report app test fixture all clean
+.PHONY: setup data features train report ablation app test fixture all clean
 
 setup:
 	$(PY) -m pip install -r requirements.txt
@@ -16,6 +16,9 @@ train:           ## fit, calibrate, choose threshold, write reports/metrics.json
 
 report:
 	$(PY) -m src.report
+
+ablation:        ## refit the champion without grade, sub grade, rate, installment; writes reports/ablation/
+	$(PY) -m src.ablation
 
 app:
 	streamlit run app/streamlit_app.py
